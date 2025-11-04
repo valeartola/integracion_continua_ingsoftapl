@@ -52,6 +52,7 @@
         <liquibase-plugin.password/>
         <liquibase-plugin.url/>
         <liquibase-plugin.username/>
+        <logstash-logback-encoder.version>7.4</logstash-logback-encoder.version>
         <mapstruct.version>1.6.3</mapstruct.version>
         <maven-antrun-plugin.version>3.1.0</maven-antrun-plugin.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
@@ -281,6 +282,11 @@
             <artifactId>testcontainers</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+          <groupId>net.logstash.logback</groupId>
+          <artifactId>logstash-logback-encoder</artifactId>
+          <version>${logstash-logback-encoder.version}</version>
+        </dependency>
     </dependencies>
 
     <build>
@@ -338,8 +344,30 @@
                 <artifactId>spotless-maven-plugin</artifactId>
             </plugin>
             <plugin>
-                <groupId>com.google.cloud.tools</groupId>
-                <artifactId>jib-maven-plugin</artifactId>
+              <groupId>com.google.cloud.tools</groupId>
+              <artifactId>jib-maven-plugin</artifactId>
+              <version>3.4.0</version>
+              <configuration>
+                <from>
+                  <image>eclipse-temurin:17-jre</image>
+                </from>
+                <to>
+                  <image>valeartola/mi-app-jhipster:latest</image> <!-- 👈 reemplazá este nombre por el de tu repo en Docker Hub -->
+                  <tags>
+                    <tag>${project.version}</tag>
+                    <tag>latest</tag>
+                  </tags>
+                  <auth>
+                    <username>${DOCKER_REGISTRY_USER}</username>
+                    <password>${DOCKER_REGISTRY_PWD}</password>
+                  </auth>
+                </to>
+                <container>
+                  <ports>
+                    <port>8080</port>
+                  </ports>
+                </container>
+              </configuration>
             </plugin>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
